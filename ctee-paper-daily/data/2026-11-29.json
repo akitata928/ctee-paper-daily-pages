@@ -1,7 +1,7 @@
 {
   "source": "ctee.com.tw",
   "date": "2026-11-29",
-  "generated_at": "2026-11-29T06:01:45+08:00",
+  "generated_at": "2026-11-29T07:01:30+08:00",
   "target_pages": [
     "A1",
     "A2",
@@ -409,6 +409,17 @@
       },
       {
         "kind": "parse_failure",
+        "serial": 83,
+        "url": "https://www.ctee.com.tw/news/20261129700083-439901",
+        "title": "學者：確立穩供電的多元選項",
+        "summary": "「廢除非核家園」公投通過雙門檻。財經學者分析，民眾的「經濟理性」顯然出頭，瞭解AI基礎設施需要龐大電力供應，才能支撐台灣經濟成長，「沒電，如何發展AI？」。透過公投的通過，可要求行政機關落實「乾淨、便宜」的供電。 台大經濟系名譽教授林建甫表示，歷年來舉行多次核能相關公投，這次通過和AI發展與台灣經濟...",
+        "published_at": "2026-11-29 03:00:00",
+        "image_url": "",
+        "status": "no_page_code",
+        "attempts": 1
+      },
+      {
+        "kind": "parse_failure",
         "serial": 82,
         "url": "https://www.ctee.com.tw/news/20261129700082-439901",
         "title": "工商團體：納入整體能源配置",
@@ -420,10 +431,10 @@
       },
       {
         "kind": "parse_failure",
-        "serial": 83,
-        "url": "https://www.ctee.com.tw/news/20261129700083-439901",
-        "title": "學者：確立穩供電的多元選項",
-        "summary": "「廢除非核家園」公投通過雙門檻。財經學者分析，民眾的「經濟理性」顯然出頭，瞭解AI基礎設施需要龐大電力供應，才能支撐台灣經濟成長，「沒電，如何發展AI？」。透過公投的通過，可要求行政機關落實「乾淨、便宜」的供電。 台大經濟系名譽教授林建甫表示，歷年來舉行多次核能相關公投，這次通過和AI發展與台灣經濟...",
+        "serial": 99,
+        "url": "https://www.ctee.com.tw/news/20261129700099-439901",
+        "title": "陸拚2030年 AI晶片產量破千萬顆",
+        "summary": "考慮美國對中AI晶片出口管制進一步擴大至第三地、本土企業加速技術研發及國產需求高增等背景下，瑞銀證券團隊最新報告預計，中國大陸國產AI晶片年出貨量，將從去年的170萬顆，增長至2030年的逾1,000萬顆，大增近6倍。 綜合陸媒28日報導，瑞銀預估，2027年大陸國產GPU產量約370萬顆，2028...",
         "published_at": "2026-11-29 03:00:00",
         "image_url": "",
         "status": "no_page_code",
@@ -442,17 +453,6 @@
       },
       {
         "kind": "parse_failure",
-        "serial": 91,
-        "url": "https://www.ctee.com.tw/news/20261129700091-439901",
-        "title": "外資淨匯出匯入 12/4公布",
-        "summary": "11月以來股匯雙殺，外資動向成為左右金融市場的關鍵變數。金管會將於12月4日公布外資淨匯入淨匯出狀況，由於台股11月以來大盤下殺逾21％，據證交所統計，外資當月至27日賣超台股逾1.1兆元，加上新台幣在11月同期多次貶破33元重要關卡，反映外資積極調節部位匯出的現況。 受AI財報、資本支出疑慮影響，...",
-        "published_at": "2026-11-29 03:00:00",
-        "image_url": "",
-        "status": "no_page_code",
-        "attempts": 1
-      },
-      {
-        "kind": "parse_failure",
         "serial": 95,
         "url": "https://www.ctee.com.tw/news/20261129700095-439901",
         "title": "VIX曲線仍倒掛 逢低買進宜謹慎",
@@ -464,10 +464,10 @@
       },
       {
         "kind": "parse_failure",
-        "serial": 99,
-        "url": "https://www.ctee.com.tw/news/20261129700099-439901",
-        "title": "陸拚2030年 AI晶片產量破千萬顆",
-        "summary": "考慮美國對中AI晶片出口管制進一步擴大至第三地、本土企業加速技術研發及國產需求高增等背景下，瑞銀證券團隊最新報告預計，中國大陸國產AI晶片年出貨量，將從去年的170萬顆，增長至2030年的逾1,000萬顆，大增近6倍。 綜合陸媒28日報導，瑞銀預估，2027年大陸國產GPU產量約370萬顆，2028...",
+        "serial": 91,
+        "url": "https://www.ctee.com.tw/news/20261129700091-439901",
+        "title": "外資淨匯出匯入 12/4公布",
+        "summary": "11月以來股匯雙殺，外資動向成為左右金融市場的關鍵變數。金管會將於12月4日公布外資淨匯入淨匯出狀況，由於台股11月以來大盤下殺逾21％，據證交所統計，外資當月至27日賣超台股逾1.1兆元，加上新台幣在11月同期多次貶破33元重要關卡，反映外資積極調節部位匯出的現況。 受AI財報、資本支出疑慮影響，...",
         "published_at": "2026-11-29 03:00:00",
         "image_url": "",
         "status": "no_page_code",
@@ -508,9 +508,9 @@
         "inference_reason": "previous_page_boundary"
       },
       {
-        "serial": 82,
-        "url": "https://www.ctee.com.tw/news/20261129700082-439901",
-        "title": "工商團體：納入整體能源配置",
+        "serial": 83,
+        "url": "https://www.ctee.com.tw/news/20261129700083-439901",
+        "title": "學者：確立穩供電的多元選項",
         "page": "A7",
         "page_code": "A07AA7",
         "previous_serial": 79,
@@ -518,13 +518,23 @@
         "inference_reason": "same_page_neighbors"
       },
       {
-        "serial": 83,
-        "url": "https://www.ctee.com.tw/news/20261129700083-439901",
-        "title": "學者：確立穩供電的多元選項",
+        "serial": 82,
+        "url": "https://www.ctee.com.tw/news/20261129700082-439901",
+        "title": "工商團體：納入整體能源配置",
         "page": "A7",
         "page_code": "A07AA7",
-        "previous_serial": 82,
-        "next_serial": 84,
+        "previous_serial": 79,
+        "next_serial": 83,
+        "inference_reason": "same_page_neighbors"
+      },
+      {
+        "serial": 99,
+        "url": "https://www.ctee.com.tw/news/20261129700099-439901",
+        "title": "陸拚2030年 AI晶片產量破千萬顆",
+        "page": "A8",
+        "page_code": "A08AA8",
+        "previous_serial": 96,
+        "next_serial": 100,
         "inference_reason": "same_page_neighbors"
       },
       {
@@ -538,16 +548,6 @@
         "inference_reason": "same_page_neighbors"
       },
       {
-        "serial": 91,
-        "url": "https://www.ctee.com.tw/news/20261129700091-439901",
-        "title": "外資淨匯出匯入 12/4公布",
-        "page": "A7",
-        "page_code": "A07AA7",
-        "previous_serial": 88,
-        "next_serial": 92,
-        "inference_reason": "previous_page_boundary"
-      },
-      {
         "serial": 95,
         "url": "https://www.ctee.com.tw/news/20261129700095-439901",
         "title": "VIX曲線仍倒掛 逢低買進宜謹慎",
@@ -558,14 +558,14 @@
         "inference_reason": "same_page_neighbors"
       },
       {
-        "serial": 99,
-        "url": "https://www.ctee.com.tw/news/20261129700099-439901",
-        "title": "陸拚2030年 AI晶片產量破千萬顆",
-        "page": "A8",
-        "page_code": "A08AA8",
-        "previous_serial": 96,
-        "next_serial": 100,
-        "inference_reason": "same_page_neighbors"
+        "serial": 91,
+        "url": "https://www.ctee.com.tw/news/20261129700091-439901",
+        "title": "外資淨匯出匯入 12/4公布",
+        "page": "A7",
+        "page_code": "A07AA7",
+        "previous_serial": 88,
+        "next_serial": 92,
+        "inference_reason": "previous_page_boundary"
       }
     ],
     "unassigned_articles": [
