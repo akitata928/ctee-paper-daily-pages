@@ -8,6 +8,11 @@ Writes dashboard/data/latest.json       newest day: all A1 articles, first 3 of 
 
 Run from the repository root:  python3 tools/build_dashboard.py
 It only reads the daily files and rewrites dashboard/data, so it is safe to run again.
+Add it to the daily publish step right after the new day's JSON is written.
+
+    python3 tools/build_dashboard.py --check
+only checks that dashboard/data/latest.json is for the newest daily file that has
+articles, and exits with status 1 if the dashboard is behind.
 """
 from __future__ import annotations
 
@@ -150,6 +155,23 @@ def build(root: Path) -> dict:
             "months": len(months), "latest": newest["date"]}
 
 
+def newest_valid_date(root: Path) -> str | None:
+    src = root / "ctee-paper-daily" / "data"
+    for p in sorted(src.glob("*.json"), reverse=True):
+        if DATE_RE.match(p.stem) and load_day(p)["articles"]:
+            return p.stem
+    return None
+
+
+def check(root: Path) -> int:
+    latest_path = root / "dashboard" / "data" / "latest.json"
+    newest = newest_valid_date(root)
+    shown = json.loads(latest_path.read_text(encoding="utf-8"))["date"] if latest_path.exists() else None
+    ok = newest is not None and shown == newest
+    print(json.dumps({"ok": ok, "latest_json_date": shown, "newest_daily_file": newest}, ensure_ascii=False))
+    return 0 if ok else 1
+
+
 def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -157,5 +179,12 @@ def write_json(path: Path, data) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=".", help="repository root (default: current folder)")
-    result = build(Path(ap.parse_args().root).resolve())
+    ap.add_argument("--check", action="store_true",
+                    help="only check that latest.json matches the newest daily file; exit 1 if not")
+    args = ap.parse_args()
+    root = Path(args.root).resolve()
+    if args.check:
+        raise SystemExit(check(root))
+    result = build(root)
     print(json.dumps(result, ensure_ascii=False))
+    raise SystemExit(check(root))

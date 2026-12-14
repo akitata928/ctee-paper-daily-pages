@@ -13,7 +13,9 @@
     shards: new Map(),     // "YYYY-MM" -> Promise<articles[]>
     day: null,             // date shown in day view
     results: [], shown: 0,
+    seq: 0,                // 每次換頁或查詢加一，只有最新一次可以更新畫面
   };
+  const isCurrent = (tok) => tok === state.seq;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -26,7 +28,10 @@
 
   function shard(month) {
     if (!state.shards.has(month)) {
-      state.shards.set(month, getJSON(`index/${month}.json`).then((d) => d.articles));
+      const p = getJSON(`index/${month}.json`).then((d) => d.articles);
+      // 讀取失敗時移除快取，下次查詢會重新請求
+      p.catch(() => { if (state.shards.get(month) === p) state.shards.delete(month); });
+      state.shards.set(month, p);
     }
     return state.shards.get(month);
   }
@@ -60,7 +65,7 @@
     return all.filter((a) => a.d === date);
   }
 
-  async function showDay(date) {
+  async function showDay(date, tok) {
     state.day = date;
     $("search-view").hidden = true;
     $("day-view").hidden = false;
@@ -77,13 +82,15 @@
       renderDay(date, groups, total, state.latest.unassigned, null);
       // 展開與未分版需要完整資料，背景載入
       articlesFor(date).then((arts) => {
+        if (!isCurrent(tok)) return;
         unassignedList = arts.filter((a) => !a.p);
         renderUnassigned(unassignedList);
         state.fullDay = arts;
-      }).catch(showError);
+      }).catch((e) => { if (isCurrent(tok)) showError(e); });
       return;
     }
     const arts = await articlesFor(date);
+    if (!isCurrent(tok)) return;
     state.fullDay = arts;
     const map = new Map();
     for (const a of arts) {
@@ -106,7 +113,7 @@
     const others = groups.filter((g) => g.page !== head);
     $("kpis").innerHTML = [
       [date, "報紙日期"],
-      [total, "當日新聞則數"],
+      [total, `當日新聞（已分版 ${total - unassigned}＋未分版 ${unassigned}）`],
       [groups.length, "版面數"],
       [unassigned, "未分版則數"],
     ].map(([n, l]) => `<div class="kpi"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("");
@@ -176,7 +183,7 @@
     return html;
   }
 
-  async function runSearch({ q, from, to, page }) {
+  async function runSearch({ q, from, to, page }, tok) {
     $("day-view").hidden = true;
     $("search-view").hidden = false;
     $("q").value = q; $("from").value = from; $("to").value = to; $("page-filter").value = page;
@@ -187,29 +194,31 @@
 
     const months = state.months.filter((m) =>
       (!from || m >= from.slice(0, 7)) && (!to || m <= to.slice(0, 7))).reverse();
-    state.results = [];
+    const results = [];   // 這次查詢自己的結果，不和其他查詢共用
+    state.results = results;
+    state.terms = terms;
     let loaded = 0;
     $("search-status").textContent = `搜尋中…（0 / ${months.length} 個月）`;
 
     for (const m of months) {
       const arts = await shard(m);
+      if (!isCurrent(tok)) return;
       for (const a of arts) {
         if (from && a.d < from) continue;
         if (to && a.d > to) continue;
         if (page && (a.p || "未分版") !== page) continue;
         const hay = (a.t + " " + a.m + " " + (a.c || []).join(" ")).toLowerCase();
-        if (terms.every((t) => hay.includes(t))) state.results.push(a);
+        if (terms.every((t) => hay.includes(t))) results.push(a);
       }
       loaded++;
-      state.results.sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : byPage(x.p, y.p)));
+      results.sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : byPage(x.p, y.p)));
       state.shown = 0;
       $("results").innerHTML = "";
       showMore(terms);
       $("search-status").textContent = loaded < months.length
-        ? `已找到 ${state.results.length} 則，繼續搜尋中…（${loaded} / ${months.length} 個月）`
-        : `共 ${state.results.length} 則，依日期由新到舊排列。`;
+        ? `已找到 ${results.length} 則，繼續搜尋中…（${loaded} / ${months.length} 個月）`
+        : `共 ${results.length} 則，依日期由新到舊排列。`;
     }
-    state.terms = terms;
   }
 
   function showMore(terms = state.terms || []) {
@@ -231,11 +240,13 @@
 
   async function route() {
     const h = readHash();
+    const tok = ++state.seq;
+    $("error").hidden = true;
     try {
-      if (h.q || h.from || h.to || h.page) await runSearch(h);
-      else await showDay(state.dates.some((d) => d.date === h.date) ? h.date : state.latest.date);
-      window.scrollTo(0, 0);
-    } catch (e) { showError(e); }
+      if (h.q || h.from || h.to || h.page) await runSearch(h, tok);
+      else await showDay(state.dates.some((d) => d.date === h.date) ? h.date : state.latest.date, tok);
+      if (isCurrent(tok)) window.scrollTo(0, 0);
+    } catch (e) { if (isCurrent(tok)) showError(e); }
   }
 
   function showError(e) {
