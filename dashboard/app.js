@@ -174,13 +174,21 @@
     else route();
   }
 
+  // 在原始文字上用一個 regex 切段，再逐段跳脫，避免關鍵字比對到標籤或 &amp; 這類字元
   function highlight(text, terms) {
-    let html = esc(text);
-    for (const t of terms) {
-      const e = esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      if (e) html = html.replace(new RegExp(e, "gi"), (m) => `<mark>${m}</mark>`);
+    const src = String(text ?? "");
+    const parts = [...new Set(terms.filter(Boolean))]
+      .sort((x, y) => y.length - x.length)
+      .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (!parts.length) return esc(src);
+    const re = new RegExp(parts.join("|"), "gi");
+    let html = "", last = 0;
+    for (const m of src.matchAll(re)) {
+      if (!m[0]) continue;
+      html += esc(src.slice(last, m.index)) + `<mark>${esc(m[0])}</mark>`;
+      last = m.index + m[0].length;
     }
-    return html;
+    return html + esc(src.slice(last));
   }
 
   async function runSearch({ q, from, to, page }, tok) {
