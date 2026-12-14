@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>工商時報投資新聞儀表板</title>
+  <meta name="claude:search" content="工商時報每日紙本新聞的投資儀表板。顯示當日頭版全部頭條與各版三則重點，可切換日期瀏覽歷史，並用關鍵字、股票代號、日期區間與版面搜尋 2026 年 7 月起的新聞。">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="title-row">
+        <h1><a href="#" id="home-link">工商時報投資新聞儀表板</a></h1>
+        <a class="old-index" href="../">每日索引頁</a>
+      </div>
+      <form id="search-form" class="search" autocomplete="off">
+        <input id="q" type="search" placeholder="搜尋標題、摘要或股票代號，例：台積電、2330、ETF 除息" aria-label="搜尋">
+        <button type="submit">搜尋</button>
+      </form>
+      <div class="filters" id="filters">
+        <label>從 <input type="date" id="from"></label>
+        <label>到 <input type="date" id="to"></label>
+        <label>版面 <select id="page-filter"><option value="">全部</option></select></label>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="day-view">
+      <div class="day-nav">
+        <button type="button" id="prev-day" aria-label="前一天">‹ 前一天</button>
+        <input type="date" id="day-picker" aria-label="選擇日期">
+        <button type="button" id="next-day" aria-label="後一天">後一天 ›</button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <h2 class="sec-title">今日投資頭條 <small id="headline-page">A1</small></h2>
+      <div class="hero" id="headlines"></div>
+      <h2 class="sec-title">各版重點 <small>每版三則，可展開全部</small></h2>
+      <div class="pages" id="pages"></div>
+      <div id="unassigned"></div>
+    </section>
+
+    <section id="search-view" hidden>
+      <div class="search-head">
+        <h2 class="sec-title" id="search-title">搜尋結果</h2>
+        <button type="button" id="back-to-day">回到今日</button>
+      </div>
+      <p class="muted" id="search-status"></p>
+      <div id="results"></div>
+      <button type="button" id="more" hidden>顯示更多</button>
+    </section>
+
+    <p class="muted" id="error" hidden></p>
+  </main>
+
+  <footer class="wrap muted">
+    資料來源：工商時報每日紙本版面整理。標示「推測分版」者是依前後新聞推測版面，「未分版」者原始資料沒有版號。
+    <span id="generated"></span>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
