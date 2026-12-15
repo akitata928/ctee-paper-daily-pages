@@ -4,16 +4,15 @@
 資料來源都是金管會證期局／證交所公開資料（政府資料開放平臺）：
   - 上市公司基本資料  t187ap03_L.csv（公司代號、公司名稱、公司簡稱）
   - 上櫃公司基本資料  t187ap03_O.csv（同上）
-  - 上市 ETF 基金基本資料彙總表  t187ap47_L.csv（基金代號、基金簡稱、基金中文名稱、經理公司總機）
+  - 上市 ETF 基金基本資料彙總表  t187ap47_L.csv（基金代號、基金簡稱、基金中文名稱）
 
-ETF 的投信名稱：公開資料沒有「經理公司名稱」欄位，所以用「經理公司總機」把同一家投信的 ETF
-分成一組，再取這組基金簡稱的共同開頭（例如「元大台灣50」「元大高股息」→「元大」）當投信簡稱。
-開頭若多帶到「台灣」「美國」這類市場或主題字會去掉；只有一檔的投信取基金簡稱前兩字。
+ETF 的投信名稱：公開資料沒有「經理公司名稱」欄位，所以從基金簡稱的開頭推得（見 derive_issuers）。
 推得的名稱都標成 issuer_src = "derived"，可以用 dashboard/aliases.json 的 issuers 覆寫。
 
 用法：
   python3 tools/build_securities.py               # 從網路下載三個 CSV
   python3 tools/build_securities.py --from-dir D  # 改讀 D 目錄下同名的 CSV（離線或測試用）
+  python3 tools/build_securities.py --relabel     # 不下載，只用現有 securities.json 重算投信名稱
 """
 from __future__ import annotations
 
@@ -21,10 +20,8 @@ import argparse
 import csv
 import io
 import json
-import os
 import sys
 import urllib.request
-from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -61,29 +58,38 @@ def load_rows(name: str, from_dir: Path | None) -> list[dict]:
     return [{(k or "").strip().lstrip("﻿"): (v or "").strip() for k, v in r.items()} for r in rows]
 
 
-def common_prefix(names: list[str]) -> str:
-    if not names:
-        return ""
-    p = os.path.commonprefix(names)
-    # 不要把數字或英文代號的一半當成投信名稱
-    while p and not ("一" <= p[-1] <= "鿿"):
-        p = p[:-1]
-    return p
+# 基金簡稱開頭的類型字，不是投信名稱：「主動國泰動能高息」「期元大S&P原油」
+LEADING = ("主動", "期")
 
 
-# 共同開頭常會多帶到市場或主題字（例如「群益台灣精選高息」「群益台灣ESG低碳」→「群益台灣」），逐一去掉
-TRAILING = ("台灣", "臺灣", "美國", "全球", "中國", "日本", "歐洲", "印度", "亞洲", "越南",
-            "永續", "高股息", "科技", "半導體", "ESG", "精選", "優息", "智能")
+def strip_leading(name: str) -> str:
+    for w in LEADING:
+        if name.startswith(w) and len(name) > len(w) + 1:
+            return name[len(w):]
+    return name
 
 
-def trim_label(label: str) -> str:
-    changed = True
-    while changed:
-        changed = False
-        for w in TRAILING:
-            if label.endswith(w) and len(label) - len(w) >= 2:
-                label, changed = label[: -len(w)], True
-    return label
+def derive_issuers(etfs: list[dict]) -> None:
+    """用基金簡稱推投信名稱。
+
+    公開資料沒有經理公司名稱，各家 ETF 簡稱都以投信品牌開頭（元大、富邦、第一金、華南永昌…）。
+    做法：去掉「主動」「期」這類開頭後，取前兩字為起點，只要再多一個字時符合的檔數不變，就繼續加長；
+    例如以「第一」開頭的都是「第一金」，就用「第一金」；「富邦」之後接什麼字都有，就停在「富邦」。
+    """
+    names = [strip_leading(e["n"]) for e in etfs]
+
+    def count(prefix: str) -> int:
+        return sum(1 for n in names if n.startswith(prefix))
+
+    for e, n in zip(etfs, names):
+        label = n[:2]
+        base = count(label)
+        while base > 1 and len(label) < len(n) and len(label) < 6:
+            longer = n[: len(label) + 1]
+            if not ("\u4e00" <= longer[-1] <= "\u9fff") or count(longer) != base:
+                break
+            label = longer
+        e["i"] = label
 
 
 def build(from_dir: Path | None) -> dict:
@@ -106,26 +112,11 @@ def build(from_dir: Path | None) -> dict:
         code = r.get("基金代號", "")
         if not code:
             continue
-        etfs.append({"c": code, "n": r.get("基金簡稱", ""), "f": r.get("基金中文名稱", ""),
-                     "_g": r.get("經理公司總機", "") or r.get("經理公司地址", "") or code})
+        etfs.append({"c": code, "n": r.get("基金簡稱", ""), "f": r.get("基金中文名稱", "")})
 
-    groups = defaultdict(list)
-    for e in etfs:
-        groups[e["_g"]].append(e)
-    for members in groups.values():
-        label = trim_label(common_prefix([e["n"] for e in members])) if len(members) > 1 else ""
-        if len(label) < 2:
-            label = members[0]["n"][:2]   # 只有一檔或沒有共同開頭：取基金簡稱前兩字
-        for e in members:
-            e["i"] = label
+    derive_issuers(etfs)
 
-    overrides = {}
-    if ALIASES.exists():
-        overrides = json.loads(ALIASES.read_text(encoding="utf-8")).get("issuers", {})
-    for e in etfs:
-        e["i"] = overrides.get(e["c"], e["i"])
-        e["is"] = "alias" if e["c"] in overrides else "derived"
-        del e["_g"]
+    apply_overrides(etfs)
 
     stocks.sort(key=lambda s: s["c"])
     etfs.sort(key=lambda e: e["c"])
@@ -138,11 +129,28 @@ def build(from_dir: Path | None) -> dict:
     }
 
 
+def apply_overrides(etfs: list[dict]) -> None:
+    overrides = {}
+    if ALIASES.exists():
+        overrides = json.loads(ALIASES.read_text(encoding="utf-8")).get("issuers", {})
+    for e in etfs:
+        e["i"] = overrides.get(e["c"], e["i"])
+        e["is"] = "alias" if e["c"] in overrides else "derived"
+
+
+def relabel() -> dict:
+    data = json.loads(OUT.read_text(encoding="utf-8"))
+    derive_issuers(data["etfs"])
+    apply_overrides(data["etfs"])
+    return data
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--from-dir", type=Path, help="改讀這個目錄下的 CSV，不連網路")
+    ap.add_argument("--relabel", action="store_true", help="不下載，只用現有 securities.json 重算投信名稱")
     args = ap.parse_args()
-    data = build(args.from_dir)
+    data = relabel() if args.relabel else build(args.from_dir)
     if data["counts"]["stocks"] == 0:
         print(json.dumps({"ok": False, "error": "沒有讀到任何股票"}, ensure_ascii=False))
         return 1
