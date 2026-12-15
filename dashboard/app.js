@@ -14,6 +14,7 @@
     day: null,             // date shown in day view
     results: [], shown: 0,
     seq: 0,                // 每次換頁或查詢加一，只有最新一次可以更新畫面
+    lookup: null,          // Promise<{stocks, etfs, names}>，股票與 ETF 對照表
   };
   const isCurrent = (tok) => tok === state.seq;
 
@@ -57,6 +58,56 @@
   const link = (a, html) => a.u
     ? `<a href="${esc(a.u)}" target="_blank" rel="noopener noreferrer">${html}</a>`
     : html;
+
+  /* ---------- 股票與 ETF 對照表 ---------- */
+
+  // securities.json 由 tools/build_securities.py 產生；沒有這個檔時搜尋照舊，只是不會展開代號與簡稱。
+  function lookup() {
+    if (!state.lookup) {
+      const opt = (path) => fetch(path, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      state.lookup = Promise.all([opt(DATA + "securities.json"), opt("aliases.json")]).then(([sec, al]) => {
+        const all = [...((sec && sec.stocks) || []), ...((sec && sec.etfs) || []).map((e) => ({ ...e, etf: true }))];
+        const byCode = new Map(all.map((x) => [x.c, x]));
+        const names = {};
+        for (const [k, v] of Object.entries((al && al.names) || {})) names[k.toLowerCase()] = String(v);
+        return { all, byCode, names, etfs: all.filter((x) => x.etf) };
+      });
+    }
+    return state.lookup;
+  }
+
+  // 一個搜尋詞對到哪些證券：代號、自訂別名、簡稱開頭、全名包含（三字以上）
+  function matchSecurities(t, lk) {
+    if (lk.byCode.has(t.toUpperCase())) return [lk.byCode.get(t.toUpperCase())];
+    if (lk.names[t] && lk.byCode.has(lk.names[t])) return [lk.byCode.get(lk.names[t])];
+    if (t.length < 2) return [];
+    const exact = lk.all.filter((x) => x.n.toLowerCase() === t);
+    if (exact.length) return exact;
+    const hits = lk.all.filter((x) => x.n.toLowerCase().startsWith(t) || (t.length >= 3 && x.f.toLowerCase().includes(t)));
+    return hits.length <= 3 ? hits : [];   // 對到太多檔就不展開，避免「台灣」這類詞把搜尋放得太寬
+  }
+
+  // 搜尋「元大」「國泰投信」這類詞時，列出該投信的 ETF
+  function matchIssuer(terms, lk) {
+    for (const raw of terms) {
+      const t = raw.replace(/投信$/, "");
+      if (t.length < 2) continue;
+      const list = lk.etfs.filter((e) => e.i && (e.i === t || e.i.startsWith(t)));
+      if (list.length) return { name: list[0].i, list };
+    }
+    return null;
+  }
+
+  function renderLookup(expanded, issuer) {
+    const chips = (xs) => xs.map((x) =>
+      `<button type="button" class="tag code" data-q="${esc(x.c)}">${esc(x.c)} ${esc(x.n)}</button>`).join("");
+    let html = "";
+    const secs = expanded.flatMap((e) => e.secs);
+    if (secs.length) html += `<p class="lookup-row">對應代號：${chips(secs)}<span class="muted">搜尋時代號與簡稱一起比對</span></p>`;
+    if (issuer) html += `<p class="lookup-row">${esc(issuer.name)}投信 ETF（${issuer.list.length} 檔）：${chips(issuer.list)}</p>`;
+    $("lookup").innerHTML = html;
+    $("lookup").hidden = !html;
+  }
 
   /* ---------- 單日檢視 ---------- */
 
@@ -199,12 +250,25 @@
     $("search-title").textContent = q ? `「${q}」的搜尋結果` : "篩選結果";
     $("results").innerHTML = "";
     $("more").hidden = true;
+    $("lookup").hidden = true;
+
+    // 每個搜尋詞展開成「詞本身＋對到的代號＋簡稱」，文章只要含其中任一個就算符合這個詞
+    const lk = await lookup();
+    if (!isCurrent(tok)) return;
+    const expanded = terms.map((t) => {
+      const secs = matchSecurities(t, lk);
+      const alts = new Set([t]);
+      for (const x of secs) { alts.add(x.c.toLowerCase()); if (x.n) alts.add(x.n.toLowerCase()); }
+      return { t, secs, alts: [...alts] };
+    });
+    const hlTerms = expanded.flatMap((e) => e.alts);
+    renderLookup(expanded, matchIssuer(terms, lk));
 
     const months = state.months.filter((m) =>
       (!from || m >= from.slice(0, 7)) && (!to || m <= to.slice(0, 7))).reverse();
     const results = [];   // 這次查詢自己的結果，不和其他查詢共用
     state.results = results;
-    state.terms = terms;
+    state.terms = hlTerms;
     let loaded = 0;
     $("search-status").textContent = `搜尋中…（0 / ${months.length} 個月）`;
 
@@ -216,13 +280,13 @@
         if (to && a.d > to) continue;
         if (page && (a.p || "未分版") !== page) continue;
         const hay = (a.t + " " + a.m + " " + (a.c || []).join(" ")).toLowerCase();
-        if (terms.every((t) => hay.includes(t))) results.push(a);
+        if (expanded.every((e) => e.alts.some((t) => hay.includes(t)))) results.push(a);
       }
       loaded++;
       results.sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : byPage(x.p, y.p)));
       state.shown = 0;
       $("results").innerHTML = "";
-      showMore(terms);
+      showMore(hlTerms);
       $("search-status").textContent = loaded < months.length
         ? `已找到 ${results.length} 則，繼續搜尋中…（${loaded} / ${months.length} 個月）`
         : `共 ${results.length} 則，依日期由新到舊排列。`;

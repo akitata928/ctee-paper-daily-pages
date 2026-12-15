@@ -74,3 +74,8 @@ footer { padding:24px 16px 40px; }
   h1 { font-size:19px; }
   .result { flex-direction:column; gap:2px; }
 }
+
+/* 股票與 ETF 對照 */
+.lookup { margin: 0 0 12px; }
+.lookup-row { margin: 4px 0; line-height: 2; }
+.lookup-row .muted { margin-left: 6px; font-size: 12px; }

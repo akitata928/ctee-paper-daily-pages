@@ -17,7 +17,7 @@
         <a class="old-index" href="../">每日索引頁</a>
       </div>
       <form id="search-form" class="search" autocomplete="off">
-        <input id="q" type="search" placeholder="搜尋標題、摘要或股票代號，例：台積電、2330、ETF 除息" aria-label="搜尋">
+        <input id="q" type="search" placeholder="搜尋標題、摘要、股票代號或簡稱，例：台積電、2330、元大投信" aria-label="搜尋">
         <button type="submit">搜尋</button>
       </form>
       <div class="filters" id="filters">
@@ -49,6 +49,7 @@
         <button type="button" id="back-to-day">回到今日</button>
       </div>
       <p class="muted" id="search-status"></p>
+      <div id="lookup" class="lookup" hidden></div>
       <div id="results"></div>
       <button type="button" id="more" hidden>顯示更多</button>
     </section>
