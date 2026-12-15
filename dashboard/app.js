@@ -153,7 +153,7 @@
     btn.disabled = true;
     const arts = state.fullDay && state.fullDay[0] && state.fullDay[0].d === state.day
       ? state.fullDay : await articlesFor(state.day);
-    const card = btn.closest("[data-page]");
+    const card = btn.closest("article[data-page]");
     card.querySelector(".items").innerHTML = arts.filter((a) => a.p === page).map(itemHTML).join("");
     btn.remove();
   }
