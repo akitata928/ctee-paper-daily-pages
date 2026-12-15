@@ -58,8 +58,21 @@ def load_rows(name: str, from_dir: Path | None) -> list[dict]:
     return [{(k or "").strip().lstrip("﻿"): (v or "").strip() for k, v in r.items()} for r in rows]
 
 
-# 基金簡稱開頭的類型字，不是投信名稱：「主動國泰動能高息」「期元大S&P原油」
-LEADING = ("主動", "期")
+# 基金簡稱開頭的類型字，不是投信名稱：「主動國泰動能高息」「期元大S&P原油」「平衡凱基雙核收息」
+LEADING = ("主動", "期", "平衡")
+
+# 推得的開頭不是投信全名時，換成全名。每一項都可從同檔的基金中文名稱看出：
+# 「FT潔淨能源」→ 富蘭克林華美…、「FH香港」→ 復華…、「FB臺灣加權正2」→ 富邦…、
+# 「主動施羅德AI台股」被截成「施羅」、「大華元宇宙」→ 大華銀…、「恒中國」「恒香港」→ 恒生…
+BRANDS = {
+    "FT": "富蘭克林華美",
+    "FH": "復華",
+    "FB": "富邦",
+    "施羅": "施羅德",
+    "大華": "大華銀",
+    "恒中": "恒生",
+    "恒香": "恒生",
+}
 
 
 def strip_leading(name: str) -> str:
@@ -89,7 +102,7 @@ def derive_issuers(etfs: list[dict]) -> None:
             if not ("\u4e00" <= longer[-1] <= "\u9fff") or count(longer) != base:
                 break
             label = longer
-        e["i"] = label
+        e["i"] = BRANDS.get(label, label)
 
 
 def build(from_dir: Path | None) -> dict:
