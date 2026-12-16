@@ -9,6 +9,9 @@
 ETF 的投信名稱：公開資料沒有「經理公司名稱」欄位，所以從基金簡稱的開頭推得（見 derive_issuers）。
 推得的名稱都標成 issuer_src = "derived"，可以用 dashboard/aliases.json 的 issuers 覆寫。
 
+公開資料偶爾仍列著已終止上市的代號（例如 008201 已於 2022-08-11 終止上市）。
+dashboard/aliases.json 的 delisted 列出這些代號，建表時會排除。
+
 用法：
   python3 tools/build_securities.py               # 從網路下載三個 CSV
   python3 tools/build_securities.py --from-dir D  # 改讀 D 目錄下同名的 CSV（離線或測試用）
@@ -127,6 +130,8 @@ def build(from_dir: Path | None) -> dict:
             continue
         etfs.append({"c": code, "n": r.get("基金簡稱", ""), "f": r.get("基金中文名稱", "")})
 
+    stocks = drop_delisted(stocks, counts)
+    etfs = drop_delisted(etfs, counts)
     derive_issuers(etfs)
 
     apply_overrides(etfs)
@@ -151,8 +156,26 @@ def apply_overrides(etfs: list[dict]) -> None:
         e["is"] = "alias" if e["c"] in overrides else "derived"
 
 
+def load_delisted() -> dict:
+    if not ALIASES.exists():
+        return {}
+    return json.loads(ALIASES.read_text(encoding="utf-8")).get("delisted", {})
+
+
+def drop_delisted(items: list[dict], counts: dict) -> list[dict]:
+    gone = load_delisted()
+    kept = [x for x in items if x["c"] not in gone]
+    counts["delisted_removed"] = counts.get("delisted_removed", 0) + len(items) - len(kept)
+    return kept
+
+
 def relabel() -> dict:
     data = json.loads(OUT.read_text(encoding="utf-8"))
+    counts = data["counts"]
+    counts.pop("delisted_removed", None)
+    data["stocks"] = drop_delisted(data["stocks"], counts)
+    data["etfs"] = drop_delisted(data["etfs"], counts)
+    counts["stocks"], counts["etfs"] = len(data["stocks"]), len(data["etfs"])
     derive_issuers(data["etfs"])
     apply_overrides(data["etfs"])
     return data
