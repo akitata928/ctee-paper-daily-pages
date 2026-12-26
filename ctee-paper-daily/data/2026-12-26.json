@@ -1,7 +1,7 @@
 {
   "source": "ctee.com.tw",
   "date": "2026-12-26",
-  "generated_at": "2026-12-26T21:24:00+08:00",
+  "generated_at": "2026-12-26T21:38:31+08:00",
   "target_pages": [
     "A1",
     "A2",
@@ -407,21 +407,10 @@
     "parse_failures": [
       {
         "kind": "parse_failure",
-        "serial": 49,
-        "url": "https://www.ctee.com.tw/news/20261226700049-439901",
-        "title": "投資多重宇宙 2027三種跨界布局",
-        "summary": "2026年全球金融市場持續受到AI投資熱潮牽動，從半導體、雲端運算到資料中心，AI相關企業成為科技產業成長的重要動能，也帶動資金高度集中於美國大型科技股。隨著AI資本支出持續擴大、企業融資需求升高，加上通膨與利率走勢的不確定性，市場開始重新檢視龐大投資能否轉化為實質獲利，科技股評價亦面臨考驗。 近期...",
-        "published_at": "2026-12-26 03:00:00",
-        "image_url": "",
-        "status": "no_page_code",
-        "attempts": 1
-      },
-      {
-        "kind": "parse_failure",
-        "serial": 68,
-        "url": "https://www.ctee.com.tw/news/20261226700068-439901",
-        "title": "AI股動盪 債券、高息電力股築防線",
-        "summary": "全球央行收緊步伐未止，政策分化正重塑資金流向。歐日央行齊升息0.25個百分點（1碼），日本利率升至1.5％，創1995年以來新高。歐元區通膨仍高於2％目標，市場料2027年上半年尚有1碼升息空間。 美國方面，紐約聯準銀行總裁威廉斯將通膨重返2％時間推遲至2029年。市場料美國聯準會2027年1月及3...",
+        "serial": 46,
+        "url": "https://www.ctee.com.tw/news/20261226700046-439901",
+        "title": "央行鬆綁房市管制誰受惠？興富發、華固等6建商出列 明年交屋潮成考驗",
+        "summary": "中央銀行宣布鬆綁四大不動產信用管制措施，上市建商中的國建、興富發、華固、遠雄、達麗及潤泰新，可望成為市場觀察的政策受惠股。其中，興富發、遠雄、達麗及華固，因具備完工交屋或餘屋去化題材，可關注餘屋貸款成數由3成提高至4成帶來的資金調度效益；國建、華固、潤泰新，則因雙北及中高總價住宅布局，可望受惠第二戶...",
         "published_at": "2026-12-26 03:00:00",
         "image_url": "",
         "status": "no_page_code",
@@ -440,10 +429,21 @@
       },
       {
         "kind": "parse_failure",
-        "serial": 46,
-        "url": "https://www.ctee.com.tw/news/20261226700046-439901",
-        "title": "央行鬆綁房市管制誰受惠？興富發、華固等6建商出列 明年交屋潮成考驗",
-        "summary": "中央銀行宣布鬆綁四大不動產信用管制措施，上市建商中的國建、興富發、華固、遠雄、達麗及潤泰新，可望成為市場觀察的政策受惠股。其中，興富發、遠雄、達麗及華固，因具備完工交屋或餘屋去化題材，可關注餘屋貸款成數由3成提高至4成帶來的資金調度效益；國建、華固、潤泰新，則因雙北及中高總價住宅布局，可望受惠第二戶...",
+        "serial": 49,
+        "url": "https://www.ctee.com.tw/news/20261226700049-439901",
+        "title": "投資多重宇宙 2027三種跨界布局",
+        "summary": "2026年全球金融市場持續受到AI投資熱潮牽動，從半導體、雲端運算到資料中心，AI相關企業成為科技產業成長的重要動能，也帶動資金高度集中於美國大型科技股。隨著AI資本支出持續擴大、企業融資需求升高，加上通膨與利率走勢的不確定性，市場開始重新檢視龐大投資能否轉化為實質獲利，科技股評價亦面臨考驗。 近期...",
+        "published_at": "2026-12-26 03:00:00",
+        "image_url": "",
+        "status": "no_page_code",
+        "attempts": 1
+      },
+      {
+        "kind": "parse_failure",
+        "serial": 68,
+        "url": "https://www.ctee.com.tw/news/20261226700068-439901",
+        "title": "AI股動盪 債券、高息電力股築防線",
+        "summary": "全球央行收緊步伐未止，政策分化正重塑資金流向。歐日央行齊升息0.25個百分點（1碼），日本利率升至1.5％，創1995年以來新高。歐元區通膨仍高於2％目標，市場料2027年上半年尚有1碼升息空間。 美國方面，紐約聯準銀行總裁威廉斯將通膨重返2％時間推遲至2029年。市場料美國聯準會2027年1月及3...",
         "published_at": "2026-12-26 03:00:00",
         "image_url": "",
         "status": "no_page_code",
@@ -508,6 +508,26 @@
     "retry_successes": [],
     "inferred_page_articles": [
       {
+        "serial": 46,
+        "url": "https://www.ctee.com.tw/news/20261226700046-439901",
+        "title": "央行鬆綁房市管制誰受惠？興富發、華固等6建商出列 明年交屋潮成考驗",
+        "page": "A3",
+        "page_code": "A03AA3",
+        "previous_serial": 44,
+        "next_serial": 47,
+        "inference_reason": "same_page_neighbors"
+      },
+      {
+        "serial": 57,
+        "url": "https://www.ctee.com.tw/news/20261226700057-439901",
+        "title": "川普加密事業 阿聯酋近半持股全賣",
+        "page": "A4",
+        "page_code": "A04AA4",
+        "previous_serial": 55,
+        "next_serial": 59,
+        "inference_reason": "previous_page_boundary"
+      },
+      {
         "serial": 49,
         "url": "https://www.ctee.com.tw/news/20261226700049-439901",
         "title": "投資多重宇宙 2027三種跨界布局",
@@ -526,26 +546,6 @@
         "previous_serial": 65,
         "next_serial": 70,
         "inference_reason": "previous_page_boundary"
-      },
-      {
-        "serial": 57,
-        "url": "https://www.ctee.com.tw/news/20261226700057-439901",
-        "title": "川普加密事業 阿聯酋近半持股全賣",
-        "page": "A4",
-        "page_code": "A04AA4",
-        "previous_serial": 55,
-        "next_serial": 59,
-        "inference_reason": "previous_page_boundary"
-      },
-      {
-        "serial": 46,
-        "url": "https://www.ctee.com.tw/news/20261226700046-439901",
-        "title": "央行鬆綁房市管制誰受惠？興富發、華固等6建商出列 明年交屋潮成考驗",
-        "page": "A3",
-        "page_code": "A03AA3",
-        "previous_serial": 44,
-        "next_serial": 47,
-        "inference_reason": "same_page_neighbors"
       },
       {
         "serial": 67,
